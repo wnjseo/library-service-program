@@ -1,0 +1,38 @@
+public class Book {
+    private final String bookID;     // 책 ID
+    private final String bookTitle;  // 책 제목
+    private final String author;     // 저자
+    private final String publisher;  // 출판사
+    private boolean available;       // 대여 가능 여부
+
+    public Book(String bookID, String bookTitle, String author, String publisher) {
+        if (bookID == null || bookID.isBlank()
+                || bookTitle == null || bookTitle.isBlank()
+                || author == null || author.isBlank()
+                || publisher == null || publisher.isBlank())
+            throw new IllegalArgumentException("도서 ID, 제목, 저자, 출판사를 모두 입력하세요.");
+
+        this.bookID = bookID.strip();
+        this.bookTitle = bookTitle.strip();
+        this.author = author.strip();
+        this.publisher = publisher.strip();
+        this.available = true;
+    }
+
+    public String getBookID() { return bookID; }
+    public String getBookTitle() { return bookTitle; }  
+    public String getAuthor() { return author; }
+    public String getPublisher() { return publisher; }
+    public boolean isAvailable() { return available; }
+
+    public void setBorrowed() { available = false; }
+    public void setReturned() { available = true; }
+
+    @Override
+    public String toString() {
+        if (available)
+            return "[" + bookID + "] " + bookTitle + " / " + author + " / " + publisher + " 대여 가능";
+        else
+            return "[" + bookID + "] " + bookTitle + " / " + author + " / " + publisher + " 대여 불가";
+    }
+}
