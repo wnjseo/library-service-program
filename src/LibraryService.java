@@ -165,6 +165,7 @@ public class LibraryService {
                 ArrayList<Loan> updated = getLoanHistory();
                 updated.remove(i);
                 updated.add(i, loan.returnedOn(LocalDate.now()));
+
                 if (saveLoans(updated)) {
                     book.setReturned();
                     member.decreaseBorrowedCount();
@@ -187,7 +188,5 @@ public class LibraryService {
         return true;
     }
 
-    public ArrayList<Loan> getLoanHistory() {
-        return new ArrayList<>(loans);
-    }
+    public ArrayList<Loan> getLoanHistory() { return new ArrayList<>(loans); }
 }

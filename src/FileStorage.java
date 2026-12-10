@@ -206,6 +206,7 @@ public class FileStorage {
             finally {
                 writer.close();
             }
+
             return true;
         }
         catch (IOException e) {

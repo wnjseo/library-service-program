@@ -70,10 +70,9 @@ public class Main {
                     case "8":
                         deleteBook();
                         break;
-                    case "9": {
+                    case "9":
                         System.out.println("프로그램을 종료합니다.");
                         return;
-                    }
                     default: System.out.println("1부터 9까지 메뉴 번호를 입력하세요.");
                 }
             }
