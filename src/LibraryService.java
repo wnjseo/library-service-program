@@ -1,14 +1,15 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class LibraryService {
     private static final int LOAN_PERIOD_DAYS = 14;
     private static final int MAX_BOOKS_PER_MEMBER = 3;
 
     private final FileStorage storage;
-    private HashMap<String, Book> books = new HashMap<>();
-    private HashMap<String, Member> members = new HashMap<>();
+    private HashMap<String, Book> books = new LinkedHashMap<>();
+    private HashMap<String, Member> members = new LinkedHashMap<>();
     private ArrayList<Loan> loans = new ArrayList<>();
 
     public LibraryService(FileStorage storage) { this.storage = storage; }
@@ -85,7 +86,7 @@ public class LibraryService {
             }
         }
 
-        HashMap<String, Book> updated = new HashMap<>(books);
+        HashMap<String, Book> updated = new LinkedHashMap<>(books);
         updated.put(book.getBookID(), book);
         if (storage.saveBooks(updated)) {
             books = updated;
@@ -99,7 +100,7 @@ public class LibraryService {
             throw new IllegalArgumentException("대여 중인 도서는 삭제할 수 없습니다.");
         }
 
-        HashMap<String, Book> updated = new HashMap<>(books);
+        HashMap<String, Book> updated = new LinkedHashMap<>(books);
         updated.remove(bookID);
         if (storage.saveBooks(updated)) {
             books = updated;
@@ -123,7 +124,7 @@ public class LibraryService {
             throw new IllegalArgumentException("이미 등록된 회원 ID입니다.");
         }
 
-        HashMap<String, Member> updated = new HashMap<>(members);
+        HashMap<String, Member> updated = new LinkedHashMap<>(members);
         updated.put(member.getMemberID(), member);
         if (storage.saveMembers(updated)) {
             members = updated;

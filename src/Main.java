@@ -143,7 +143,7 @@ public class Main {
 
         for (Loan loan : history) {
             Member member = service.getMember(loan.getMemberID());
-            int overDueDays = loan.getOverDueDays();
+            int overDueDays = loan.getOverdueDays();
             String status;
 
             if (!loan.isActive())

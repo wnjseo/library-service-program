@@ -30,7 +30,7 @@ public class Loan {
     public LocalDate getReturnDate() { return returnDate; }
     public boolean isActive() { return returnDate == null; }
 
-    public int getOverDueDays() {
+    public int getOverdueDays() {
         LocalDate today = LocalDate.now();
 
         if (!isActive() || !today.isAfter(dueDate))

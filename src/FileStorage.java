@@ -8,6 +8,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class FileStorage {
     private static final String[] BOOK_HEADER = {"bookID", "bookTitle", "author", "publisher"};
@@ -28,7 +29,7 @@ public class FileStorage {
     }
 
     public HashMap<String, Book> loadBooks() {
-        HashMap<String, Book> books = new HashMap<>();
+        HashMap<String, Book> books = new LinkedHashMap<>();
         ArrayList<String[]> rows = readRows("books.csv", BOOK_HEADER);
         if (rows == null)
             return null;
@@ -53,7 +54,7 @@ public class FileStorage {
     }
 
     public HashMap<String, Member> loadMembers() {
-        HashMap<String, Member> members = new HashMap<>();
+        HashMap<String, Member> members = new LinkedHashMap<>();
         ArrayList<String[]> rows = readRows("members.csv", MEMBER_HEADER);
         if (rows == null)
             return null;
