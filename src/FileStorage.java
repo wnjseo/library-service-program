@@ -144,8 +144,7 @@ public class FileStorage {
         int lineNumber = 1;
         try {
             FileReader input = new FileReader(file, StandardCharsets.UTF_8);
-            BufferedReader reader = new BufferedReader(input);
-            try {
+            try (BufferedReader reader = new BufferedReader(input)) {
                 String first = reader.readLine();
                 if (first != null && first.startsWith("\uFEFF"))
                     first = first.substring(1);
@@ -168,9 +167,6 @@ public class FileStorage {
                     }
                     rows.add(fields);
                 }
-            }
-            finally {
-                reader.close();
             }
         }
         catch (IOException | IllegalArgumentException e) {
@@ -197,14 +193,10 @@ public class FileStorage {
 
         File file = new File(directory, name);
         try {
-            FileWriter writer = new FileWriter(file, StandardCharsets.UTF_8);
-            try {
+            try (FileWriter writer = new FileWriter(file, StandardCharsets.UTF_8)) {
                 writer.write(String.join(",", header) + "\n");
                 for (String[] row : rows)
                     writer.write(String.join(",", row) + "\n");
-            }
-            finally {
-                writer.close();
             }
 
             return true;

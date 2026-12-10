@@ -22,14 +22,10 @@ public class Main {
         if (!service.loadData())
             return false;
 
-        Scanner input = System.console() == null
+        try (Scanner input = System.console() == null
                 ? new Scanner(System.in, StandardCharsets.UTF_8)
-                : new Scanner(System.console().reader());
-        try {
+                : new Scanner(System.console().reader())) {
             new Main(service, input).run();
-        }
-        finally {
-            input.close();
         }
 
         return true;
