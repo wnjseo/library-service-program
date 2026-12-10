@@ -1,6 +1,6 @@
 # 도서 대여 관리 프로그램
 
-어떤 책을 빌릴 수 있는지, 회원이 어떤 책을 빌렸는지 확인하는 Java 콘솔 프로그램입니다. 도서 한 권에 고유 ID를 하나 부여합니다. 같은 제목의 책이 두 권이여도 서로 다른 ID로 등록할 수 있습니다.
+어떤 책을 빌릴 수 있는지, 회원이 어떤 책을 빌렸는지 확인하는 Java 콘솔 프로그램입니다. 도서 한 권에 고유 ID를 하나 부여합니다. 같은 제목의 책이 두 권이어도 서로 다른 ID로 등록할 수 있습니다.
 
 ## 실행 방법
 
@@ -45,7 +45,7 @@ IntelliJ IDEA에서는 프로젝트 JDK를 17 이상으로 지정하고 `src/Mai
 | `Loan` | 도서·회원 ID와 대여일, 반납 예정일, 실제 반납일을 보관합니다. 미반납 기록의 연체 일수를 계산합니다.      |
 | `FileStorage` | 도서·회원·대여 기록을 UTF-8 CSV로 저장하고 불러옵니다.                              |
 
-도서와 회원은 각각 `HashMap<String, Book>`, `HashMap<String, Member>`에 저장합니다. ID로 한 건을 조회할 때는 `get()`을 쓰고, 제목을 검색할 때는 `books.values()`로 책을 하나씩 확인합니다. 대여 이력은 `ArrayList<Loan>`에 대여 순서대로 보관합니다.
+도서와 회원은 각각 `LinkedHashMap<String, Book>`, `LinkedHashMap<String, Member>`에 저장합니다. ID로 한 건을 조회할 때는 `get()`을 쓰고, 제목을 검색할 때는 `books.values()`로 책을 하나씩 확인합니다. 대여 이력은 `ArrayList<Loan>`에 대여 순서대로 보관합니다.
 
 없는 ID를 조회하거나 대여 규칙을 위반하면 `LibraryService`가 `IllegalArgumentException`을 던지고 `Main`이 안내합니다. 제목 검색에서 일치하는 책이 없으면 빈 리스트를 반환해 화면에 ‘검색 결과가 없습니다.’를 표시합니다.
 
