@@ -1,3 +1,8 @@
+/**
+ * 도서 한 권을 나타내는 클래스.
+ * 제목, 저자, 출판사는 등록 후 바뀌지 않고, 대여 가능 여부만 대여, 반납 상태에 따라 바뀐다.
+ * 같은 제목의 책이 여러 권이어도 도서 ID로 구분한다.
+ */
 public class Book {
     private final String bookID;     // 책 ID
     private final String bookTitle;  // 책 제목
@@ -6,6 +11,7 @@ public class Book {
     private boolean available;       // 대여 가능 여부
 
     public Book(String bookID, String bookTitle, String author, String publisher) {
+        // 항목이 비어있는지 검사, 새 책은 대여 가능상태로 시작
         if (bookID == null || bookID.isBlank()
                 || bookTitle == null || bookTitle.isBlank()
                 || author == null || author.isBlank()

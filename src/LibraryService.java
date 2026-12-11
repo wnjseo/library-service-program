@@ -3,18 +3,22 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 
+/**
+ * 도서 등록, 검색, 삭제 / 회원 등록 / 대여, 반납 규칙을 처리하는 클래스.
+ * 데이터를 바꿀 때는 먼저 복사본을 만들어 수정하고, 파일 저장에 성공한 뒤에만 메모리의 데이터를 바꾼다.
+ * 대여 규칙 위반은 예외로 알리고, Main에서 출력한다.
+ */
 public class LibraryService {
-    private static final int LOAN_PERIOD_DAYS = 14;
-    private static final int MAX_BOOKS_PER_MEMBER = 3;
+    private static final int LOAN_PERIOD_DAYS = 14;     // 대여 기간
+    private static final int MAX_BOOKS_PER_MEMBER = 3;  // 한 회원이 동시에 빌릴 수 있는 최대 권수
 
     private final FileStorage storage;
-    private HashMap<String, Book> books = new LinkedHashMap<>();
-    private HashMap<String, Member> members = new LinkedHashMap<>();
-    private ArrayList<Loan> loans = new ArrayList<>();
+    private HashMap<String, Book> books = new LinkedHashMap<>();      // (도서ID, 도서)
+    private HashMap<String, Member> members = new LinkedHashMap<>();  // (회원ID, 회원)
+    private ArrayList<Loan> loans = new ArrayList<>();                // 대여 이력
 
     public LibraryService(FileStorage storage) { this.storage = storage; }
 
-    // Main은 이 메서드가 true일 때만 메뉴를 연다.
     public boolean loadData() {
         HashMap<String, Book> loadedBooks = storage.loadBooks();
         HashMap<String, Member> loadedMembers = storage.loadMembers();
@@ -25,7 +29,7 @@ public class LibraryService {
         if (loadedLoans == null)
             return false;
 
-        // 새로 읽은 책은 대여 가능, 회원은 0권으로 시작한다.
+        // 새로 읽은 책은 대여 가능, 회원은 0권으로 시작
         for (Loan loan : loadedLoans) {
             Book book = loadedBooks.get(loan.getBookID());
             Member member = loadedMembers.get(loan.getMemberID());
@@ -54,11 +58,12 @@ public class LibraryService {
         members = loadedMembers;
         loans = loadedLoans;
 
-        return true;
+        return true;  // Main은 이 메서드가 true일 때만 실행
     }
 
     public Book getBook(String bookID) {
         Book book = books.get(bookID);
+        // 등록되지 않은 도서 ID인 경우
         if (book == null)
             throw new IllegalArgumentException("등록되지 않은 도서 ID입니다: " + bookID);
 
@@ -67,6 +72,7 @@ public class LibraryService {
 
     public Member getMember(String memberID) {
         Member member = members.get(memberID);
+        // 등록되지 않은 회원 ID인 경우
         if (member == null)
             throw new IllegalArgumentException("등록되지 않은 회원 ID입니다: " + memberID);
 
@@ -76,14 +82,16 @@ public class LibraryService {
     public String getHistoryBookTitle(String bookID) {
         Book book = books.get(bookID);
 
-        return book == null ? "삭제된 도서" : book.getBookTitle();
+        return book == null ? "삭제된 도서" : book.getBookTitle();  // 삭제된 도서는 예외 대신 "삭제된 도서"로 표시
     }
 
     public void registerBook(Book book) {
+        // 이미 등록된 도서인 경우
         if (books.containsKey(book.getBookID())) {
             throw new IllegalArgumentException("이미 등록된 도서 ID입니다.");
         }
 
+        // 과거 대여 이력이 존재하는 도서인 경우
         for (Loan loan : loans) {
             if (loan.getBookID().equals(book.getBookID())) {
                 throw new IllegalArgumentException("과거 대여 이력이 있는 ID입니다. 새 도서 ID를 입력하세요.");
@@ -100,6 +108,7 @@ public class LibraryService {
 
     public void deleteBook(String bookID) {
         Book book = getBook(bookID);
+        // 대여 중인 도서인 경우
         if (book.isUnavailable()) {
             throw new IllegalArgumentException("대여 중인 도서는 삭제할 수 없습니다.");
         }
@@ -120,10 +129,11 @@ public class LibraryService {
             if (book.getBookTitle().toLowerCase().contains(query))
                 result.add(book);
 
-        return result;
+        return result;  // 검색어가 없으면 모든 도서 반환, 결과가 없으면 빈 목록 반환
     }
 
     public void registerMember(Member member) {
+        // 이미 등록된 회원인 경우
         if (members.containsKey(member.getMemberID())) {
             throw new IllegalArgumentException("이미 등록된 회원 ID입니다.");
         }
@@ -140,12 +150,12 @@ public class LibraryService {
         Book book = getBook(bookID);
         Member member = getMember(memberID);
 
-        if (book.isUnavailable()) {
+        // 이미 대여 중인 도서인 경우
+        if (book.isUnavailable())
             throw new IllegalArgumentException("이미 대여 중인 도서입니다.");
-        }
-        if (member.getBorrowedCount() >= MAX_BOOKS_PER_MEMBER) {
+        // 회원이 대여 한도에 도달한 경우
+        if (member.getBorrowedCount() >= MAX_BOOKS_PER_MEMBER)
             throw new IllegalArgumentException("최대 " + MAX_BOOKS_PER_MEMBER + "권까지 대여할 수 있습니다.");
-        }
 
         LocalDate today = LocalDate.now();
         LocalDate dueDate = today.plusDays(LOAN_PERIOD_DAYS);
@@ -162,6 +172,7 @@ public class LibraryService {
     public void returnBook(String bookID) {
         Book book = getBook(bookID);
 
+        // 도서의 미반납 기록을 찾아 반납일을 변경
         for (int i = 0; i < loans.size(); i++) {
             Loan loan = loans.get(i);
             if (loan.getBookID().equals(bookID) && loan.isActive()) {
@@ -181,10 +192,11 @@ public class LibraryService {
             }
         }
 
-        throw new IllegalArgumentException("대여 중인 기록이 없는 도서입니다.");
+        throw new IllegalArgumentException("대여 중인 기록이 없는 도서입니다.");  // 현재 대여 중인 기록이 없는 경우
     }
 
     private boolean saveLoans(ArrayList<Loan> updated) {
+        // 파일에 저장이 성공했을 때만 메모리 기록 교체
         if (!storage.saveLoans(updated))
             return false;
 
@@ -193,5 +205,7 @@ public class LibraryService {
         return true;
     }
 
-    public ArrayList<Loan> getLoanHistory() { return new ArrayList<>(loans); }
+    public ArrayList<Loan> getLoanHistory() {
+        return new ArrayList<>(loans);  // 대여 이력 복사본 반환
+    }
 }

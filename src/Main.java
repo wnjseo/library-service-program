@@ -4,6 +4,11 @@ import java.util.ArrayList;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
+/**
+ * 콘솔 메뉴를 보여 주고 입력을 받는 클래스.
+ * 입력 처리와 화면 출력만 맡고, 대여 규칙은 LibraryService에 맡긴다.
+ * 규칙을 어긴 요청은 LibraryService가 던지는 예외를 받아 안내 문구로 출력한 뒤 메뉴로 돌아간다.
+ */
 public class Main {
     private final LibraryService service;
     private final Scanner input;
@@ -22,6 +27,7 @@ public class Main {
         if (!service.loadData())
             return false;
 
+        // 터미널과 IDE 양쪽에서 한글 입력이 깨지지 않도록 분기
         try (Scanner input = System.console() == null
                 ? new Scanner(System.in, StandardCharsets.UTF_8)
                 : new Scanner(System.console().reader())) {
@@ -72,10 +78,12 @@ public class Main {
                     default: System.out.println("1부터 9까지 메뉴 번호를 입력하세요.");
                 }
             }
+            // 입력 스트림이 끝난 경우
             catch (NoSuchElementException e) {
                 System.out.println("\n입력이 종료되어 프로그램을 닫습니다.");
                 return;
             }
+            // 빈 입력, 대여 규칙 위반, 없는 ID
             catch (IllegalArgumentException e) {
                 System.out.println("안내: " + e.getMessage());
             }
@@ -91,6 +99,7 @@ public class Main {
 
     private String required(String label) {
         String value = ask(label);
+        // 입력이 빈 경우
         if (value.isEmpty())
             throw new IllegalArgumentException(label + " 항목을 입력하세요.");
 
