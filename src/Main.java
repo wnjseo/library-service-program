@@ -32,7 +32,7 @@ public class Main {
     }
 
     private void run() {
-        System.out.println("동아리 도서 대여 관리");
+        System.out.println("도서 대여 관리 프로그램");
 
         while (true) {
             System.out.println();

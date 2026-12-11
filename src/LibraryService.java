@@ -37,8 +37,12 @@ public class LibraryService {
             }
 
             if (loan.isActive()) {
-                if (!book.isAvailable()) {
+                if (book.isUnavailable()) {
                     System.out.println("중복된 대여 중 기록이 있습니다: " + book.getBookID());
+                    return false;
+                }
+                if (member.getBorrowedCount() >= MAX_BOOKS_PER_MEMBER) {
+                    System.out.println("loans.csv에서 대여 한도를 초과한 회원입니다: " + member.getMemberID());
                     return false;
                 }
                 book.setBorrowed();
@@ -96,7 +100,7 @@ public class LibraryService {
 
     public void deleteBook(String bookID) {
         Book book = getBook(bookID);
-        if (!book.isAvailable()) {
+        if (book.isUnavailable()) {
             throw new IllegalArgumentException("대여 중인 도서는 삭제할 수 없습니다.");
         }
 
@@ -136,7 +140,7 @@ public class LibraryService {
         Book book = getBook(bookID);
         Member member = getMember(memberID);
 
-        if (!book.isAvailable()) {
+        if (book.isUnavailable()) {
             throw new IllegalArgumentException("이미 대여 중인 도서입니다.");
         }
         if (member.getBorrowedCount() >= MAX_BOOKS_PER_MEMBER) {

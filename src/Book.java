@@ -23,7 +23,7 @@ public class Book {
     public String getBookTitle() { return bookTitle; }  
     public String getAuthor() { return author; }
     public String getPublisher() { return publisher; }
-    public boolean isAvailable() { return available; }
+    public boolean isUnavailable() { return !available; }
 
     public void setBorrowed() { available = false; }
     public void setReturned() { available = true; }
@@ -31,8 +31,8 @@ public class Book {
     @Override
     public String toString() {
         if (available)
-            return "[" + bookID + "] " + bookTitle + " / " + author + " / " + publisher + " 대여 가능";
+            return "[" + bookID + "] " + bookTitle + " / " + author + " / " + publisher + " / 대여 가능";
         else
-            return "[" + bookID + "] " + bookTitle + " / " + author + " / " + publisher + " 대여 불가";
+            return "[" + bookID + "] " + bookTitle + " / " + author + " / " + publisher + " / 대여 불가";
     }
 }
